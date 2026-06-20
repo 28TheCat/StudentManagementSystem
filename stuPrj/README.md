@@ -114,41 +114,9 @@ view 层是系统的表现层（用户界面层），用于展示信息并接收
 
 ## � 项目开发流程
 
-### 第一步：建立辅助代码
+我们先来看项目结构
 
-首先，我们需要建立资源文件夹和配置文件：
-
-#### 1. 创建 `resources` 文件夹
-
-```
-src/main/resources/
-```
-
-#### 2. 创建 `filepath.properties` 配置文件
-
-在 `resources` 文件夹下创建 `filepath.properties`，用来存放学生列表、课程列表和成绩列表的数据文件路径：
-
-```properties
-# 学生数据文件路径
-student_filepath=src/main/resources/data/students.data
-# 课程数据文件路径
-course_filepath=src/main/resources/data/courses.data
-# 成绩数据文件路径
-grade_filepath=src/main/resources/data/grades.data
-```
-
-#### 3. 创建 `data` 目录
-
-```
-src/main/resources/data/
-```
-
-该目录用于存放实际的数据文件：
-- `students.data`：学生列表数据（序列化文件）
-- `courses.data`：课程列表数据（序列化文件）
-- `grades.data`：成绩列表数据（序列化文件）
-
-### 第二步：项目结构
+### 项目结构
 
 ```
 stuPrj/
@@ -191,4 +159,223 @@ stuPrj/
 
 ---
 
-*💡 掌握分层架构思想，是迈向企业级开发的关键一步*
+### 第一步：建立辅助代码
+
+首先，我们需要建立资源文件夹和配置文件：
+
+#### 1. 创建 `resources` 文件夹
+
+```
+src/main/resources/
+```
+
+#### 2. 创建 `filepath.properties` 配置文件
+
+在 `resources` 文件夹下创建 `filepath.properties`，用来存放学生列表、课程列表和成绩列表的数据文件路径：
+
+```properties
+# 学生数据文件路径
+student_filepath=src/main/resources/data/students.data
+# 课程数据文件路径
+course_filepath=src/main/resources/data/courses.data
+# 成绩数据文件路径
+grade_filepath=src/main/resources/data/grades.data
+```
+
+#### 3. 创建 `data` 目录
+
+```
+src/main/resources/data/
+```
+
+该目录用于存放实际的数据文件：
+- `students.data`：学生列表数据（序列化文件）
+- `courses.data`：课程列表数据（序列化文件）
+- `grades.data`：成绩列表数据（序列化文件）
+
+### 第二步：创建异常包
+
+在 `exception` 包下创建 `MyException.java` 文件：
+
+```java
+/**
+ * 自定义异常类
+ * 用于处理业务逻辑中的异常情况
+ */
+public class MyException extends Exception {
+    // 序列化版本号
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 构造方法
+     * @param description 异常描述信息
+     */
+    public MyException(String description) {
+        super(description);
+    }
+}
+```
+
+### 第三步：创建工具包
+
+#### 3.1 DisPlayUtil（显示工具类）
+
+```java
+/**
+ * 显示工具类
+ * 提供数据展示的通用方法
+ */
+public class DisPlayUtil {
+
+    /**
+     * 私有构造方法，防止实例化
+     */
+    private DisPlayUtil() {
+    }
+
+    /**
+     * 显示操作结果统计信息
+     * @param results 结果数组，results[0]为主表影响记录数，results[1]为级联表影响记录数
+     * @param operation 操作类型（如"添加"、"删除"、"修改"）
+     * @param tableName 表名
+     */
+    public static void display(int[] results, String operation, String tableName) {
+        System.out.println("已" + operation + "了" + tableName + "中的" + results[0] + "条记录");
+        if (results[1] > 0) {
+            System.out.println("同时级联" + operation + "了成绩表中的" + results[1] + "条记录");
+        }
+    }
+
+    /**
+     * 显示对象列表
+     * 如果列表为空，显示提示信息
+     * @param objects 对象列表
+     */
+    public static void display(List<?> objects) {
+        if (objects == null || objects.isEmpty()) {
+            System.out.println("暂无数据");
+            return;
+        }
+        for (Object object : objects) {
+            System.out.println(object);
+        }
+    }
+
+    /**
+     * 显示单个对象
+     * 如果对象为null，显示提示信息
+     * @param object 对象
+     */
+    public static void display(Object object) {
+        if (object == null) {
+            System.out.println("暂无数据");
+        } else {
+            System.out.println(object.toString());
+        }
+    }
+}
+```
+
+#### 3.2 PropertiesUtil（配置文件工具类）
+
+```java
+/**
+ * 属性文件工具类
+ * 用于读取配置文件中的配置信息
+ */
+public class PropertiesUtil {
+    /** 配置文件名 */
+    private static final String PROPERTIES_FILE = "filepath.properties";
+    /** Properties对象，用于存储配置信息 */
+    private static final Properties PROPERTIES = new Properties();
+
+    /**
+     * 私有构造方法，防止实例化
+     */
+    private PropertiesUtil() {
+    }
+
+    /**
+     * 静态初始化块，加载配置文件
+     */
+    static {
+        try (InputStream is = PropertiesUtil.class.getClassLoader().getResourceAsStream(PROPERTIES_FILE)) {
+            if (is != null) {
+                PROPERTIES.load(is);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * 根据键获取配置值
+     * @param key 配置键
+     * @return 配置值
+     */
+    public static String getProperty(String key) {
+        return PROPERTIES.getProperty(key);
+    }
+}
+```
+
+#### 3.3 SerializeUtil（序列化工具类）
+
+```java
+/**
+ * 序列化工具类
+ * 提供对象序列化和反序列化功能，用于数据持久化
+ */
+public class SerializeUtil {
+    /** 序列化/反序列化的目标文件路径 */
+    public static String filename;
+
+    /**
+     * 私有构造方法，防止实例化
+     */
+    private SerializeUtil() {
+    }
+
+    /**
+     * 将对象序列化为文件
+     * @param o 待序列化的对象
+     * @throws Exception 序列化异常
+     */
+    public static void serialize(Object o) throws Exception {
+        if (o != null) {
+            FileOutputStream fos = new FileOutputStream(filename);
+            ObjectOutputStream oos = new ObjectOutputStream(fos);
+            oos.writeObject(o);
+            oos.flush();
+            oos.close();
+        }
+    }
+
+    /**
+     * 从文件反序列化对象
+     * 如果文件为空或损坏，返回null
+     * @return 反序列化后的对象，文件为空返回null
+     * @throws IOException 文件操作异常
+     * @throws ClassNotFoundException 类加载异常
+     */
+    public static Object deserialize() throws IOException, ClassNotFoundException {
+        File file = new File(filename);
+        if (file.length() == 0) {
+            return null;
+        }
+
+        FileInputStream fis = new FileInputStream(filename);
+        try {
+            ObjectInputStream ois = new ObjectInputStream(fis);
+            Object obj = ois.readObject();
+            ois.close();
+            return obj;
+        } catch (EOFException e) {
+            return null;
+        } catch (Exception e) {
+            throw e;
+        }
+    }
+}
+```
+
