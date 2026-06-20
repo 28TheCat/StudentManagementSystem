@@ -112,4 +112,83 @@ view 层是系统的表现层（用户界面层），用于展示信息并接收
 
 ---
 
+## � 项目开发流程
+
+### 第一步：建立辅助代码
+
+首先，我们需要建立资源文件夹和配置文件：
+
+#### 1. 创建 `resources` 文件夹
+
+```
+src/main/resources/
+```
+
+#### 2. 创建 `filepath.properties` 配置文件
+
+在 `resources` 文件夹下创建 `filepath.properties`，用来存放学生列表、课程列表和成绩列表的数据文件路径：
+
+```properties
+# 学生数据文件路径
+student_filepath=src/main/resources/data/students.data
+# 课程数据文件路径
+course_filepath=src/main/resources/data/courses.data
+# 成绩数据文件路径
+grade_filepath=src/main/resources/data/grades.data
+```
+
+#### 3. 创建 `data` 目录
+
+```
+src/main/resources/data/
+```
+
+该目录用于存放实际的数据文件：
+- `students.data`：学生列表数据（序列化文件）
+- `courses.data`：课程列表数据（序列化文件）
+- `grades.data`：成绩列表数据（序列化文件）
+
+### 第二步：项目结构
+
+```
+stuPrj/
+├── src/main/java/com/wyt/
+│   ├── biz/              # 业务逻辑层
+│   │   ├── CourseBiz.java
+│   │   ├── GradeBiz.java
+│   │   └── StudentBiz.java
+│   ├── dao/              # 数据访问层
+│   │   ├── CourseDao.java
+│   │   ├── GradeDao.java
+│   │   └── StudentDao.java
+│   ├── domain/           # 实体层
+│   │   ├── Course.java
+│   │   ├── Grade.java
+│   │   └── Student.java
+│   ├── exception/        # 异常处理
+│   │   └── MyException.java
+│   ├── util/             # 工具类
+│   │   ├── DisPlayUtil.java
+│   │   ├── OperationUtil.java
+│   │   ├── PropertiesUtil.java
+│   │   ├── SerializeUtil.java
+│   │   └── TestDataGenerator.java
+│   ├── view/             # 视图层
+│   │   ├── CourseView.java
+│   │   ├── GradeView.java
+│   │   ├── MainView.java
+│   │   └── StudentView.java
+│   └── Main.java         # 入口类（示例）
+├── src/main/resources/
+│   ├── data/             # 数据文件存储目录
+│   │   ├── students.data
+│   │   ├── courses.data
+│   │   └── grades.data
+│   ├── sql/              # SQL脚本（预留）
+│   └── filepath.properties  # 文件路径配置
+└── pom.xml               # Maven配置文件
+```
+
+---
+
 *💡 掌握分层架构思想，是迈向企业级开发的关键一步*
