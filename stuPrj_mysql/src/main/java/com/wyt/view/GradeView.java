@@ -6,7 +6,7 @@ import com.wyt.exception.MyException;
 import com.wyt.util.DisPlayUtil;
 import com.wyt.util.OperationUtil;
 
-import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -24,7 +24,7 @@ public class GradeView {
         }
     }
 
-    public static void enterGradeView() throws MyException, IOException {
+    public static void enterGradeView() throws MyException, SQLException {
         while (true) {
             OperationUtil.showGradeMenu();
             int choice = OperationUtil.getIntInput("");
@@ -61,7 +61,7 @@ public class GradeView {
             Grade grade = new Grade(sno, cno, score);
             int result = gradeBiz.add(grade);
             System.out.println("添加成功，影响了" + result + "条记录");
-        } catch (MyException e) {
+        } catch (MyException | SQLException e) {
             System.out.println("❌ " + e.getMessage());
         }
         OperationUtil.pressEnterToContinue();
@@ -71,24 +71,28 @@ public class GradeView {
         String sno = getValidSno();
         String cno = getValidCno();
 
-        Grade existingGrade = gradeBiz.queryBySnoAndCno(sno, cno);
-        if (existingGrade == null) {
-            System.out.println("❌ 成绩记录不存在");
-            OperationUtil.pressEnterToContinue();
-            return;
+        try {
+            Grade existingGrade = gradeBiz.queryBySnoAndCno(sno, cno);
+            if (existingGrade == null) {
+                System.out.println("❌ 成绩记录不存在");
+                OperationUtil.pressEnterToContinue();
+                return;
+            }
+
+            System.out.println("确认删除以下成绩？");
+            DisPlayUtil.display(existingGrade);
+
+            if (!OperationUtil.confirm("确定删除")) {
+                System.out.println("已取消删除");
+                OperationUtil.pressEnterToContinue();
+                return;
+            }
+
+            int result = gradeBiz.delete(sno, cno);
+            System.out.println("删除成功，影响了" + result + "条记录");
+        } catch (SQLException e) {
+            System.out.println("❌ " + e.getMessage());
         }
-
-        System.out.println("确认删除以下成绩？");
-        DisPlayUtil.display(existingGrade);
-
-        if (!OperationUtil.confirm("确定删除")) {
-            System.out.println("已取消删除");
-            OperationUtil.pressEnterToContinue();
-            return;
-        }
-
-        int result = gradeBiz.delete(sno, cno);
-        System.out.println("删除成功，影响了" + result + "条记录");
         OperationUtil.pressEnterToContinue();
     }
 
@@ -111,7 +115,7 @@ public class GradeView {
 
             int result = gradeBiz.update(sno, cno, score);
             System.out.println("修改成功，影响了" + result + "条记录");
-        } catch (MyException e) {
+        } catch (MyException | SQLException e) {
             System.out.println("❌ " + e.getMessage());
         }
         OperationUtil.pressEnterToContinue();
@@ -139,7 +143,7 @@ public class GradeView {
             } else {
                 System.out.println("❌ 输入错误，请输入数字 1-3！");
             }
-        } catch (MyException | IOException e) {
+        } catch (MyException | SQLException e) {
             System.out.println("❌ " + e.getMessage());
         }
         OperationUtil.pressEnterToContinue();

@@ -6,6 +6,7 @@ import com.wyt.domain.Course;
 import com.wyt.exception.MyException;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -17,15 +18,29 @@ public class CourseBiz {
     private CourseDao courseDao;
     /** 成绩数据访问对象（用于级联操作） */
     private GradeDao gradeDao;
+    /** 单例实例 */
+    private static CourseBiz instance = null;
 
     /**
-     * 构造方法，初始化数据访问对象
-     * @throws ClassNotFoundException 类加载异常
-     * @throws IOException 文件操作异常
+     * 私有构造方法，初始化数据访问对象
+     * @throws SQLException 数据库操作异常
      */
-    public CourseBiz() throws ClassNotFoundException, IOException {
-        courseDao = new CourseDao();
-        gradeDao = new GradeDao();
+    private CourseBiz() throws SQLException {
+        courseDao = CourseDao.getInstance();
+        gradeDao = GradeDao.getInstance();
+    }
+
+    /**
+     * 获取CourseBiz的单例实例
+     * 采用懒汉式单例模式，第一次调用时才创建实例
+     * @return CourseBiz的单例实例
+     * @throws SQLException 数据库操作异常
+     */
+    public static synchronized CourseBiz getInstance() throws SQLException {
+        if (instance == null) {
+            instance = new CourseBiz();
+        }
+        return instance;
     }
 
     /**
@@ -33,9 +48,9 @@ public class CourseBiz {
      * @param course 课程对象
      * @return 成功返回1，失败返回0
      * @throws MyException 业务异常（如课程号已存在）
-     * @throws IOException 文件操作异常
+     * @throws SQLException 数据库操作异常
      */
-    public int add(Course course) throws MyException, IOException {
+    public int add(Course course) throws MyException, SQLException {
         if (courseDao.queryByCno(course.getCno()) != null) {
             throw new MyException("该课程号已存在");
         }
@@ -47,9 +62,9 @@ public class CourseBiz {
      * @param cno 课程号
      * @return 成功返回1，失败返回0
      * @throws MyException 业务异常（如课程不存在）
-     * @throws IOException 文件操作异常
+     * @throws SQLException 数据库操作异常
      */
-    public int delete(String cno) throws IOException, MyException {
+    public int delete(String cno) throws MyException, SQLException {
         if (courseDao.queryByCno(cno) == null) {
             throw new MyException("该课程不存在");
         }
@@ -63,8 +78,9 @@ public class CourseBiz {
      * @param cno 课程号
      * @return 课程对象
      * @throws MyException 业务异常（如课程不存在）
+     * @throws SQLException 数据库操作异常
      */
-    public Course queryByCno(String cno) throws MyException {
+    public Course queryByCno(String cno) throws MyException, SQLException {
         Course course = courseDao.queryByCno(cno);
         if (course == null) {
             throw new MyException("该课程不存在");
@@ -75,10 +91,9 @@ public class CourseBiz {
     /**
      * 查询所有课程
      * @return 课程列表
-     * @throws IOException 文件操作异常
-     * @throws MyException 业务异常
+     * @throws SQLException 数据库操作异常
      */
-    public List<Course> queryAll() throws IOException, MyException {
+    public List<Course> queryAll() throws SQLException {
         return courseDao.queryAll();
     }
 
@@ -86,8 +101,9 @@ public class CourseBiz {
      * 根据课程名称查询课程列表
      * @param cname 课程名称
      * @return 课程列表
+     * @throws SQLException 数据库操作异常
      */
-    public List<Course> queryByName(String cname) {
+    public List<Course> queryByName(String cname) throws SQLException {
         return courseDao.queryByName(cname);
     }
 
@@ -98,9 +114,9 @@ public class CourseBiz {
      * @param ccredit 课程学分
      * @return 成功返回1，失败返回0
      * @throws MyException 业务异常（如课程不存在）
-     * @throws IOException 文件操作异常
+     * @throws SQLException 数据库操作异常
      */
-    public int update(String cno, String cname, int ccredit) throws MyException, IOException {
+    public int update(String cno, String cname, int ccredit) throws MyException, SQLException {
         if (courseDao.queryByCno(cno) == null) {
             throw new MyException("该课程不存在");
         }

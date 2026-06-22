@@ -67,7 +67,7 @@ public class Course implements Serializable {
      *
      * @return 课程学分
      */
-    public String getCcredit() {
+    public int getCcredit() {
         return Ccredit;
     }
 

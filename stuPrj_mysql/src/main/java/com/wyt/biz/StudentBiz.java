@@ -7,6 +7,7 @@ import com.wyt.exception.MyException;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -18,15 +19,29 @@ public class StudentBiz {
     private StudentDao studentDao;
     /** 成绩数据访问对象（用于级联操作） */
     private GradeDao gradeDao;
+    /** 单例实例 */
+    private static StudentBiz instance = null;
 
     /**
-     * 构造方法，初始化数据访问对象
-     * @throws ClassNotFoundException 类加载异常
-     * @throws IOException 文件操作异常
+     * 私有构造方法，初始化数据访问对象
+     * @throws SQLException 数据库操作异常
      */
-    public StudentBiz() throws ClassNotFoundException, IOException {
-        studentDao = new StudentDao();
-        gradeDao = new GradeDao();
+    public StudentBiz() throws SQLException {
+        studentDao = StudentDao.getInstance();
+        gradeDao = GradeDao.getInstance();
+    }
+
+    /**
+     * 获取StudentBiz的单例实例
+     * 采用懒汉式单例模式，第一次调用时才创建实例
+     * @return StudentBiz的单例实例
+     * @throws SQLException 数据库操作异常
+     */
+    public static synchronized StudentBiz getInstance() throws SQLException {
+        if (instance == null) {
+            instance = new StudentBiz();
+        }
+        return instance;
     }
 
     /**
@@ -36,7 +51,7 @@ public class StudentBiz {
      * @throws MyException 业务异常（如学号已存在）
      * @throws IOException 文件操作异常
      */
-    public int add(@NotNull Student student) throws MyException, IOException {
+    public int add(@NotNull Student student) throws MyException, IOException, SQLException {
         if (studentDao.queryBySno(student.getSno()) != null) {
             throw new MyException("该生已经在学生列表中");
         }
@@ -50,7 +65,7 @@ public class StudentBiz {
      * @throws MyException 业务异常（如学生不存在）
      * @throws IOException 文件操作异常
      */
-    public int delete(String sno) throws IOException, MyException {
+    public int delete(String sno) throws IOException, MyException, SQLException {
         if (studentDao.queryBySno(sno) == null) {
             throw new MyException("该生不在学生列表中");
         }
@@ -65,7 +80,7 @@ public class StudentBiz {
      * @return 学生对象
      * @throws MyException 业务异常（如学生不存在）
      */
-    public Student queryBySno(String sno) throws MyException {
+    public Student queryBySno(String sno) throws MyException, SQLException {
         Student student = studentDao.queryBySno(sno);
         if (student == null) {
             throw new MyException("该生不在学生列表中");
@@ -79,7 +94,7 @@ public class StudentBiz {
      * @throws IOException 文件操作异常
      * @throws MyException 业务异常
      */
-    public List<Student> queryAll() throws IOException, MyException {
+    public List<Student> queryAll() throws IOException, MyException, SQLException {
         return studentDao.queryAll();
     }
 
@@ -92,7 +107,7 @@ public class StudentBiz {
      * @throws MyException 业务异常（如学生不存在）
      * @throws IOException 文件操作异常
      */
-    public int update(String sno, int sage, String name) throws MyException, IOException {
+    public int update(String sno, int sage, String name) throws MyException, IOException, SQLException {
         if (studentDao.queryBySno(sno) == null) {
             throw new MyException("该生不在学生列表中");
         }

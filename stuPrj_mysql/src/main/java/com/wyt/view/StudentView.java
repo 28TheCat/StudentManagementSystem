@@ -7,6 +7,7 @@ import com.wyt.util.DisPlayUtil;
 import com.wyt.util.OperationUtil;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -28,7 +29,7 @@ public class StudentView {
         while (true) {
             OperationUtil.showStudentMenu();
             int choice = OperationUtil.getIntInput("");
-            
+
             switch (choice) {
                 case 1:
                     addStudentView();
@@ -52,7 +53,7 @@ public class StudentView {
         }
     }
 
-    private static void queryStudentAll() throws MyException, IOException {
+    private static void queryStudentAll() throws MyException, IOException, SQLException {
         List<Student> students = studentBiz.queryAll();
         DisPlayUtil.display(students);
         OperationUtil.pressEnterToContinue();
@@ -63,7 +64,7 @@ public class StudentView {
         System.out.println("1. 按学号查询");
         System.out.println("2. 查询所有学生");
         int queryChoice = OperationUtil.getIntInput("请输入选择：");
-        
+
         if (queryChoice == 1) {
             String sno = getValidSno();
             try {
@@ -71,11 +72,13 @@ public class StudentView {
                 DisPlayUtil.display(student);
             } catch (MyException e) {
                 System.out.println("❌ " + e.getMessage());
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
             }
         } else if (queryChoice == 2) {
             try {
                 queryStudentAll();
-            } catch (MyException | IOException e) {
+            } catch (MyException | IOException | SQLException e) {
                 System.out.println("❌ " + e.getMessage());
             }
             return;
@@ -87,18 +90,18 @@ public class StudentView {
 
     private static void updateStudentView() {
         String sno = getValidSno();
-        
+
         try {
             Student existingStudent = studentBiz.queryBySno(sno);
             System.out.println("当前学生信息：");
             DisPlayUtil.display(existingStudent);
-            
+
             String sname = getValidName();
             int sage = getValidAge();
-            
+
             int result = studentBiz.update(sno, sage, sname);
             System.out.println("修改成功，影响了" + result + "条记录");
-        } catch (MyException | IOException e) {
+        } catch (MyException | IOException | SQLException e) {
             System.out.println("❌ " + e.getMessage());
         }
         OperationUtil.pressEnterToContinue();
@@ -106,15 +109,15 @@ public class StudentView {
 
     private static void addStudentView() {
         String sno = getValidSno();
-        
+
         String sname = getValidName();
         int sage = getValidAge();
-        
+
         try {
             Student student = new Student(sname, sno, sage);
             int result = studentBiz.add(student);
             System.out.println("添加成功，影响了" + result + "条记录");
-        } catch (MyException | IOException e) {
+        } catch (MyException | IOException | SQLException e) {
             System.out.println("❌ " + e.getMessage());
         }
         OperationUtil.pressEnterToContinue();
@@ -122,22 +125,24 @@ public class StudentView {
 
     private static void deleteStudentView() {
         String sno = getValidSno();
-        
+
         try {
             Student existingStudent = studentBiz.queryBySno(sno);
             System.out.println("确认删除以下学生？");
             DisPlayUtil.display(existingStudent);
-            
+
             if (!OperationUtil.confirm("确定删除")) {
                 System.out.println("已取消删除");
                 OperationUtil.pressEnterToContinue();
                 return;
             }
-            
+
             int result = studentBiz.delete(sno);
             System.out.println("删除成功，影响了" + result + "条记录");
         } catch (MyException | IOException e) {
             System.out.println("❌ " + e.getMessage());
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
         OperationUtil.pressEnterToContinue();
     }

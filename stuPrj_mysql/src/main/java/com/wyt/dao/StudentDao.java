@@ -1,15 +1,15 @@
 package com.wyt.dao;
 
-import com.wyt.biz.StudentBiz;
 import com.wyt.domain.Student;
 import com.wyt.util.ConnectionUtil;
-import com.wyt.util.SerializeUtil;
 
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 学生数据访问对象
@@ -63,7 +63,7 @@ public class StudentDao {
      * @throws IOException  文件操作异常（保留兼容）
      * @throws SQLException 数据库操作异常
      */
-    public int add(Student student) throws IOException, SQLException {
+    public int add(Student student) throws SQLException {
         // 定义INSERT SQL语句，使用占位符?防止SQL注入
         String sql = "INSERT INTO student(s_no, s_name, s_age) VALUES(?, ?, ?)";
         // 创建预编译语句对象
@@ -141,28 +141,48 @@ public class StudentDao {
      * 根据姓名查询学生列表
      * 使用预编译语句执行SELECT操作，根据姓名查询匹配的学生记录
      *
-     * @param name 学生姓名，用于模糊查询匹配的学生记录
-     * @return 查询结果的更新计数（实际应返回ResultSet）
+     * @param name 学生姓名，用于查询匹配的学生记录
+     * @return 学生列表，未找到返回空列表
      * @throws SQLException 数据库操作异常
      */
-    public int queryByName(String name) throws SQLException {
+    public List<Student> queryByName(String name) throws SQLException {
+        List<Student> result = new ArrayList<>();
         String sql = "select * from student where s_name=?";
-        PreparedStatement preparedStatement = connection.prepareStatement(sql);
-        preparedStatement.setString(1, name);
-        return preparedStatement.executeUpdate();
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            preparedStatement.setString(1, name);
+            try (ResultSet rs = preparedStatement.executeQuery()) {
+                while (rs.next()) {
+                    String studentName = rs.getString("s_name");
+                    String studentNo = rs.getString("s_no");
+                    int studentAge = rs.getInt("s_age");
+                    result.add(new Student(studentName, studentNo, studentAge));
+                }
+            }
+        }
+        return result;
     }
 
     /**
      * 查询所有学生
      * 使用预编译语句执行SELECT操作，查询所有学生记录
      *
-     * @return 查询结果的更新计数（实际应返回ResultSet）
+     * @return 所有学生列表
      * @throws SQLException 数据库操作异常
      */
-    public int queryAll() throws SQLException {
-        String sql = "Select * from student";
-        PreparedStatement preparedStatement = connection.prepareStatement(sql);
-        return preparedStatement.executeUpdate();
+    public List<Student> queryAll() throws SQLException {
+        List<Student> result = new ArrayList<>();
+        String sql = "select * from student";
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+            try (ResultSet rs = preparedStatement.executeQuery()) {
+                while (rs.next()) {
+                    String studentName = rs.getString("s_name");
+                    String studentNo = rs.getString("s_no");
+                    int studentAge = rs.getInt("s_age");
+                    result.add(new Student(studentName, studentNo, studentAge));
+                }
+            }
+        }
+        return result;
     }
 
 

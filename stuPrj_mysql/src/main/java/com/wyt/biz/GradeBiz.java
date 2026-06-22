@@ -7,6 +7,7 @@ import com.wyt.domain.Grade;
 import com.wyt.exception.MyException;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -23,15 +24,30 @@ public class GradeBiz {
     /** 课程数据访问对象（用于关联验证） */
     private CourseDao courseDao;
 
+    /** 单例实例 */
+    private static GradeBiz instance = null;
+
     /**
-     * 构造方法，初始化数据访问对象
-     * @throws IOException 文件操作异常
-     * @throws ClassNotFoundException 类加载异常
+     * 私有构造方法，初始化数据访问对象
+     * @throws SQLException 数据库操作异常
      */
-    public GradeBiz() throws IOException, ClassNotFoundException {
-        gradeDao = new GradeDao();
-        studentDao = new StudentDao();
-        courseDao = new CourseDao();
+    public GradeBiz() throws SQLException {
+        gradeDao = GradeDao.getInstance();
+        studentDao = StudentDao.getInstance();
+        courseDao = CourseDao.getInstance();
+    }
+
+    /**
+     * 获取GradeBiz的单例实例
+     * 采用懒汉式单例模式，第一次调用时才创建实例
+     * @return GradeBiz的单例实例
+     * @throws SQLException 数据库操作异常
+     */
+    public static synchronized GradeBiz getInstance() throws SQLException {
+        if (instance == null) {
+            instance = new GradeBiz();
+        }
+        return instance;
     }
 
     /**
@@ -41,7 +57,7 @@ public class GradeBiz {
      * @return 成功返回1，失败返回0
      * @throws MyException 业务异常（如成绩已存在）
      */
-    public int add(Grade grade) throws MyException {
+    public int add(Grade grade) throws MyException, SQLException {
         if (gradeDao.queryBySnoAndCno(grade.getSno(), grade.getCno()) == null) {
             return gradeDao.add(grade);
         }
@@ -55,7 +71,7 @@ public class GradeBiz {
      * @return 成功返回1，失败返回0
      * @throws MyException 业务异常（如学生不存在）
      */
-    public int deleteAll(String sno) throws MyException {
+    public int deleteAll(String sno) throws MyException, SQLException {
         if (studentDao.queryBySno(sno) == null) {
             throw new MyException("无法查询到此学生");
         }
@@ -69,7 +85,7 @@ public class GradeBiz {
      * @return 成功返回1，失败返回0
      * @throws MyException 业务异常（如课程不存在）
      */
-    public int deleteByCno(String cno) throws MyException {
+    public int deleteByCno(String cno) throws MyException, SQLException {
         if (courseDao.queryByCno(cno) == null) {
             throw new MyException("不存在这个课程");
         }
@@ -83,7 +99,7 @@ public class GradeBiz {
      * @return 成绩列表
      * @throws MyException 业务异常（如学生不存在）
      */
-    public List<Grade> queryBySno(String sno) throws MyException {
+    public List<Grade> queryBySno(String sno) throws MyException, SQLException {
         if (studentDao.queryBySno(sno) == null) {
             throw new MyException("无法查询到此学生");
         }
@@ -97,7 +113,7 @@ public class GradeBiz {
      * @return 成绩列表
      * @throws MyException 业务异常（如课程不存在）
      */
-    public List<Grade> queryByCno(String cno) throws MyException {
+    public List<Grade> queryByCno(String cno) throws MyException, SQLException {
         if (courseDao.queryByCno(cno) == null) {
             throw new MyException("不存在这个课程");
         }
@@ -107,9 +123,9 @@ public class GradeBiz {
     /**
      * 查询所有成绩记录
      * @return 成绩列表
-     * @throws IOException 文件操作异常
+     * @throws SQLException 数据库操作异常
      */
-    public List<Grade> queryAll() throws IOException {
+    public List<Grade> queryAll() throws SQLException {
         return gradeDao.queryAll();
     }
 
@@ -122,7 +138,7 @@ public class GradeBiz {
      * @return 成功返回1，失败返回0
      * @throws MyException 业务异常（如成绩记录不存在）
      */
-    public int update(String sno, String cno, int score) throws MyException {
+    public int update(String sno, String cno, int score) throws MyException, SQLException {
         if (gradeDao.queryBySnoAndCno(sno, cno) == null) {
             throw new MyException("成绩记录不存在");
         }
@@ -136,7 +152,7 @@ public class GradeBiz {
      * @param cno 课程号
      * @return 成功返回1，失败返回0
      */
-    public int delete(String sno, String cno) {
+    public int delete(String sno, String cno) throws SQLException {
         Grade grade = gradeDao.queryBySnoAndCno(sno, cno);
         if (grade == null) {
             return 0;
@@ -150,7 +166,7 @@ public class GradeBiz {
      * @param cno 课程号
      * @return 成绩对象，不存在返回null
      */
-    public Grade queryBySnoAndCno(String sno, String cno) {
+    public Grade queryBySnoAndCno(String sno, String cno) throws SQLException {
         return gradeDao.queryBySnoAndCno(sno, cno);
     }
 }

@@ -7,6 +7,7 @@ import com.wyt.util.DisPlayUtil;
 import com.wyt.util.OperationUtil;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -18,7 +19,7 @@ public class CourseView {
 
     static {
         try {
-            courseBiz = new CourseBiz();
+            courseBiz = CourseBiz.getInstance();
         } catch (Exception e) {
             throw new RuntimeException("初始化 CourseBiz 失败: " + e.getMessage(), e);
         }
@@ -61,7 +62,7 @@ public class CourseView {
             Course course = new Course(cname, cno, ccredit);
             int result = courseBiz.add(course);
             System.out.println("添加成功，影响了" + result + "条记录");
-        } catch (MyException | IOException e) {
+        } catch (MyException | SQLException e) {
             System.out.println("❌ " + e.getMessage());
         }
         OperationUtil.pressEnterToContinue();
@@ -83,7 +84,7 @@ public class CourseView {
 
             int result = courseBiz.delete(cno);
             System.out.println("删除成功，影响了" + result + "条记录");
-        } catch (MyException | IOException e) {
+        } catch (MyException | SQLException e) {
             System.out.println("❌ " + e.getMessage());
         }
         OperationUtil.pressEnterToContinue();
@@ -102,7 +103,7 @@ public class CourseView {
 
             int result = courseBiz.update(cno, cname, ccredit);
             System.out.println("修改成功，影响了" + result + "条记录");
-        } catch (MyException | IOException e) {
+        } catch (MyException | SQLException e) {
             System.out.println("❌ " + e.getMessage());
         }
         OperationUtil.pressEnterToContinue();
@@ -130,7 +131,7 @@ public class CourseView {
             } else {
                 System.out.println("❌ 输入错误，请输入数字 1-3！");
             }
-        } catch (MyException | IOException e) {
+        } catch (MyException | SQLException e) {
             System.out.println("❌ " + e.getMessage());
         }
         OperationUtil.pressEnterToContinue();

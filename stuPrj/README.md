@@ -924,8 +924,6 @@ studentDao.delete(sno);   // 删除学生
 #### 6. 项目运行
 
 - 运行项目应执行 `MainView` 类作为入口
-- 使用 Maven 编译：`mvn compile`
-- 运行主类：`mvn exec:java -Dexec.mainClass="com.wyt.view.MainView"`
 
 ---
 

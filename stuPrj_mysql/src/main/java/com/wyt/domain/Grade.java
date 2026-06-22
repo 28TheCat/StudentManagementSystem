@@ -31,6 +31,7 @@ public class Grade implements Serializable {
 
     /**
      * 获取学号
+     *
      * @return 学号
      */
     public String getSno() {
@@ -63,6 +64,7 @@ public class Grade implements Serializable {
 
     /**
      * 获取成绩
+     *
      * @return 成绩
      */
     public int getScore() {

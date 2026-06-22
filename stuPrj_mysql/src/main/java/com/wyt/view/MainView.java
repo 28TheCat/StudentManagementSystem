@@ -4,6 +4,7 @@ import com.wyt.exception.MyException;
 import com.wyt.util.OperationUtil;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 /**
  * 主视图类
@@ -41,7 +42,7 @@ public class MainView {
                         System.out.println("❌ 输入错误，请输入数字 1-4！");
                         OperationUtil.pressEnterToContinue();
                 }
-            } catch (MyException | IOException e) {
+            } catch (MyException | IOException | SQLException e) {
                 System.out.println("❌ 系统异常：" + e.getMessage());
                 OperationUtil.pressEnterToContinue();
             }
